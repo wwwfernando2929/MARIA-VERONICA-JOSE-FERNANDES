@@ -1,0 +1,35 @@
+# -----------------------------
+# SISTEMA DE CONTROLE DE VENDAS
+# -----------------------------
+
+produtos = []
+precos = []
+quantidades = []
+
+print("=== SISTEMA DE VENDAS ===")
+
+while True:	
+    nome = input("\nDigite o nome do produto (ou 'sair' para encerrar): ")
+    if nome.lower() == "sair":
+        break
+
+    preco = float(input("Digite o preço do produto: R$ "))
+    qtd = float(input("Digite a quantidade vendida: "))
+
+    produtos.append(nome)
+    precos.append(preco)
+    quantidades.append(qtd)
+
+print("\n=== RELATÓRIO FINAL ===")
+faturamento_total = 0
+
+for i in range(len(produtos)):
+    faturamento_produto = precos[i] * quantidades[i]
+    faturamento_total += faturamento_produto
+
+    print(f"\nProduto: {produtos[i]}")
+    print(f"Preço: R$ {precos[i]:.2f}")
+    print(f"Quantidade vendida: {quantidades[i]}")
+    print(f"Faturamento: R$ {faturamento_produto:.2f}")
+
+print("\nFATURAMENTO TOTAL DA LOJA: R$ {:.2f}".format(faturamento_total))

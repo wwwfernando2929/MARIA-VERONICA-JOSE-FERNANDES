@@ -1,0 +1,90 @@
+def coletar_dados():
+    print("=== Sistema de Avaliação de Hábitos Saudáveis ===\n")
+
+    nome = input("Digite seu nome: ")
+    idade = int(input("Digite sua idade: "))
+    peso = float(input("Digite seu peso (kg): "))
+    altura = float(input("Digite sua altura (m): "))
+
+    print("\nResponda as perguntas abaixo (sim ou não):\n")
+    pratica_exercicios = input("Você pratica exercícios regularmente? ").lower()
+    dorme_bem = input("Você dorme bem à noite? ").lower()
+    bebe_agua = input("Você bebe ao menos 2 litros de água por dia? ").lower()
+    come_bem = input("Você mantém uma alimentação equilibrada? ").lower()
+
+    dados = {
+        "nome": nome,
+        "idade": idade,
+        "peso": peso,
+        "altura": altura,
+        "pratica_exercicios": pratica_exercicios,
+        "dorme_bem": dorme_bem,
+        "bebe_agua": bebe_agua,
+        "come_bem": come_bem
+    }
+
+    return dados
+
+
+def calcular_imc(peso, altura):
+    return peso / (altura ** 2)
+
+
+def analisar_saude(dados):
+    pontos = 0
+
+    if dados["pratica_exercicios"] == "sim":
+        pontos += 30
+    if dados["dorme_bem"] == "sim":
+        pontos += 20
+    if dados["bebe_agua"] == "sim":
+        pontos += 25
+    if dados["come_bem"] == "sim":
+        pontos += 25
+
+    return pontos
+
+
+def gerar_recomendacao(imc, pontos):
+    recomendacoes = "\n=== Recomendações Personalizadas ===\n"
+
+    # Análise de IMC
+    if imc < 18.5:
+        recomendacoes += "- Você está abaixo do peso. Tente incluir mais nutrientes na alimentação.\n"
+    elif 18.5 <= imc <= 24.9:
+        recomendacoes += "- Seu IMC está dentro do normal. Mantenha o equilíbrio!\n"
+    elif 25 <= imc <= 29.9:
+        recomendacoes += "- Atenção: sobrepeso. Considere aumentar sua atividade física.\n"
+    else:
+        recomendacoes += "- IMC alto: procure acompanhamento profissional.\n"
+
+    # Análise de hábitos
+    if pontos < 50:
+        recomendacoes += "- Seus hábitos ainda podem melhorar. Comece com pequenas metas semanais.\n"
+    elif 50 <= pontos < 80:
+        recomendacoes += "- Você está indo bem, mas ainda pode aperfeiçoar alguns hábitos.\n"
+    else:
+        recomendacoes += "- Excelente! Seus hábitos estão muito equilibrados.\n"
+
+    return recomendacoes
+
+
+def main():
+    dados = coletar_dados()
+
+    imc = calcular_imc(dados["peso"], dados["altura"])
+    pontos = analisar_saude(dados)
+
+    print("\n=== RELATÓRIO FINAL ===")
+    print(f"Nome: {dados['nome']}")
+    print(f"Idade: {dados['idade']} anos")
+    print(f"IMC: {imc:.2f}")
+    print(f"Pontuação de hábitos: {pontos}/100")
+
+    recomendacao = gerar_recomendacao(imc, pontos)
+    print(recomendacao)
+
+
+if __name__ == "__main__":
+    main()
+

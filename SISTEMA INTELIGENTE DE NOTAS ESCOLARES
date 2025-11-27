@@ -1,0 +1,99 @@
+# ---------------------------------------------
+# SISTEMA INTELIGENTE DE NOTAS ESCOLARES
+# ---------------------------------------------
+
+alunos = []
+notas = []
+pesos = []
+relatorio = []
+
+print("=== SISTEMA DE NOTAS ESCOLARES ===")
+
+while True:
+    print("\n1 - Registrar novo aluno")
+    print("2 - Aumentar pontos")
+    print("3 - Reduzir pontos")
+    print("4 - Multiplicar nota por peso")
+    print("5 - Calcular média final")
+    print("6 - Exibir relatório e sair")
+
+    opcao = input("Escolha uma opção: ")
+
+    if opcao == "6":
+        break
+
+    # Registrar aluno
+    if opcao == "1":
+        nome = input("Digite o nome do aluno: ")
+        nota = float(input("Digite a nota inicial do aluno: "))
+        peso = float(input("Digite um peso para essa nota: "))
+
+        alunos.append(nome)
+        notas.append(nota)
+        pesos.append(peso)
+
+        relatorio.append(f"Aluno {nome} cadastrado com nota {nota} e peso {peso}")
+
+        print("Aluno registrado com sucesso!")
+
+    # Aumentar pontos (adição)
+    elif opcao == "2":
+        nome = input("Nome do aluno: ")
+        if nome in alunos:
+            indice = alunos.index(nome)
+            pontos = float(input("Quantos pontos adicionar? "))
+            notas[indice] += pontos
+            relatorio.append(f"Nota de {nome} aumentada em +{pontos}")
+            print("Pontos adicionados!")
+        else:
+            print("Aluno não encontrado!")
+
+    # Reduzir pontos (subtração)
+    elif opcao == "3":
+        nome = input("Nome do aluno: ")
+        if nome in alunos:
+            indice = alunos.index(nome)
+            pontos = float(input("Quantos pontos remover? "))
+            notas[indice] -= pontos
+            relatorio.append(f"Nota de {nome} reduzida em -{pontos}")
+            print("Pontos reduzidos!")
+        else:
+            print("Aluno não encontrado!")
+
+    # Multiplicar nota por peso
+    elif opcao == "4":
+        nome = input("Nome do aluno: ")
+        if nome in alunos:
+            indice = alunos.index(nome)
+            nota_pesada = notas[indice] * pesos[indice]
+            relatorio.append(f"Nota de {nome} multiplicada pelo peso: {notas[indice]} x {pesos[indice]} = {nota_pesada}")
+            print(f"Nota ponderada de {nome} é: {nota_pesada}")
+        else:
+            print("Aluno não encontrado!")
+
+    # Média final (adição + divisão)
+    elif opcao == "5":
+        soma_notas = 0
+        for n in notas:
+            soma_notas += n  # soma todas as notas
+        media = soma_notas / len(notas) if len(notas) > 0 else 0
+
+        relatorio.append(f"Média final da turma: {media:.2f}")
+        print(f"Média final da turma: {media:.2f}")
+
+    else:
+        print("Opção inválida!")
+
+# ---------------------------------------------
+# RELATÓRIO FINAL
+# ---------------------------------------------
+print("\n=== RELATÓRIO FINAL ===")
+
+for r in relatorio:
+    print(r)
+
+print("\nALUNOS CADASTRADOS:")
+for i in range(len(alunos)):
+    print(f"{alunos[i]} – Nota atual: {notas[i]}, Peso: {pesos[i]}")
+
+print("\nFIM DO SISTEMA.")

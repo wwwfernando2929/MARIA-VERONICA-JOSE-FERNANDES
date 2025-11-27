@@ -1,0 +1,218 @@
+#!/usr/bin/env python3
+"""
+Simulador Financeiro interativo (Python 3)
+- Usa input() e conversões float com validação
+- Calcula parcelas em PRICE (sistema francês) e em SAC
+- Simula investimento com aportes mensais e juros compostos
+- Ajusta valores pela inflação
+- Gera resumo e opção de salvar em CSV
+"""
+
+import math
+import csv
+from datetime import datetime
+
+def ler_float(prompt, minimo=None, máximo=None):
+    """Lê um float do usuário com validação e loop até entrada válida."""
+    while True:
+        try:
+            s = input(prompt).strip().replace(',', '.')
+            x = float(s)
+            if minimo is not None and x < minimo:
+                print(f"Valor deve ser >= {minimo}. Tente novamente.")
+                continue
+            if máximo is not None and x > máximo:
+                print(f"Valor deve ser <= {máximo}. Tente novamente.")
+                continue
+            return x
+        except ValueError:
+            print("Entrada inválida. Digite um número (ex: 1234.56).")
+
+def ler_int(prompt, minimo=None, máximo=None):
+    while True:
+        try:
+            s = input(prompt).strip()
+            n = int(s)
+            if minimo is not None and n < minimo:
+                print(f"Valor deve ser >= {minimo}.")
+                continue
+            if máximo is not None and n > máximo:
+                print(f"Valor deve ser <= {máximo}.")
+                continue
+            return n
+        except ValueError:
+            print("Entrada inválida. Digite um número inteiro.")
+
+# --- Empréstimo: sistema PRICE (parcela fixa) ---
+def parcelas_price(valor, taxa_ao_mes, meses):
+    """
+    Retorna lista de dicionários com: mes, parcela, juros, amortizacao, saldo.
+    taxa_ao_mes: decimal (ex: 0.01 para 1% a.m.)
+    """
+    if meses <= 0:
+        raise ValueError("Meses deve ser > 0")
+    if taxa_ao_mes == 0:
+        parcela = valor / meses
+        saldo = valor
+        res = []
+        for m in range(1, meses+1):
+            juros = 0.0
+            amort = parcela
+            saldo -= amort
+            res.append({"mes": m, "parcela": parcela, "juros": juros, "amortizacao": amort, "saldo": max(saldo, 0.0)})
+        return res
+
+    i = taxa_ao_mes
+    parcela = valor * (i * (1 + i)**meses) / ((1 + i)**meses - 1)
+    res = []
+    saldo = valor
+    for m in range(1, meses+1):
+        juros = saldo * i
+        amort = parcela - juros
+        saldo -= amort
+        res.append({"mes": m, "parcela": parcela, "juros": juros, "amortizacao": amort, "saldo": max(saldo, 0.0)})
+    return res
+
+# --- Empréstimo: SAC (amortização constante) ---
+def parcelas_sac(valor, taxa_ao_mes, meses):
+    """Retorna lista de amortizações SAC: amortização constante e juros decrescentes."""
+    if meses <= 0:
+        raise ValueError("Meses deve ser > 0")
+    amort_const = valor / meses
+    res = []
+    saldo = valor
+    for m in range(1, meses+1):
+        juros = saldo * taxa_ao_mes
+        parcela = amort_const + juros
+        saldo -= amort_const
+        res.append({"mes": m, "parcela": parcela, "juros": juros, "amortizacao": amort_const, "saldo": max(saldo, 0.0)})
+    return res
+
+# --- Investimento com aportes mensais e juros compostos ---
+def simular_investimento(capital_inicial, aporte_mensal, taxa_ao_mes, meses):
+    """Retorna saldo final e histórico mensal."""
+    historico = []
+    saldo = capital_inicial
+    for m in range(1, meses+1):
+        saldo = saldo * (1 + taxa_ao_mes)
+        saldo += aporte_mensal
+        historico.append({"mes": m, "saldo": saldo})
+    return saldo, historico
+
+# --- Ajuste por inflação (corrigir valor nominal para valor real) ---
+def ajustar_inflacao(valor_nominal, taxa_inflacao_ano, anos):
+    """
+    Converte um valor nominal para valor real descontando inflação composta anual.
+    taxa_inflacao_ano: decimal (ex: 0.05 para 5% a.a.)
+    """
+    fator = (1 + taxa_inflacao_ano) ** anos
+    if fator == 0:
+        return valor_nominal
+    return valor_nominal / fator
+
+# --- Função utilitária para imprimir tabela resumida ---
+def imprime_tabela_parcelas(parcelas, max_linhas=12):
+    print(f"{'Mês':>4} | {'Parcela':>12} | {'Juros':>10} | {'Amortização':>12} | {'Saldo':>12}")
+    print("-" * 60)
+    to_show = parcelas if len(parcelas) <= max_linhas else parcelas[:max_linhas]
+    for p in to_show:
+        print(f"{p['mes']:4d} | {p['parcela']:12.2f} | {p['juros']:10.2f} | {p['amortizacao']:12.2f} | {p['saldo']:12.2f}")
+    if len(parcelas) > max_linhas:
+        last = parcelas[-1]
+        print("...")
+        print(f"{last['mes']:4d} | {last['parcela']:12.2f} | {last['juros']:10.2f} | {last['amortizacao']:12.2f} | {last['saldo']:12.2f}")
+
+def salvar_csv_parcelas(nome_arquivo, parcelas):
+    keys = ["mes", "parcela", "juros", "amortizacao", "saldo"]
+    with open(nome_arquivo, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=keys)
+        writer.writeheader()
+        for p in parcelas:
+            writer.writerow({k: round(p[k], 10) for k in keys})
+    print(f"Arquivo salvo: {nome_arquivo}")
+
+# --- Menu principal ---
+def menu_principal():
+    print("\n=== Simulador Financeiro (input float) ===\n")
+    while True:
+        print("Escolha uma opção:")
+        print("1) Simular empréstimo (PRICE ou SAC)")
+        print("2) Simular investimento (juros compostos + aporte mensal)")
+        print("3) Ajustar valor pela inflação")
+        print("0) Sair")
+        opc = input("Opção: ").strip()
+        if opc == "1":
+            simular_emprestimo()
+        elif opc == "2":
+            simular_invest()
+        elif opc == "3":
+            simular_inflacao()
+        elif opc == "0":
+            print("Encerrando. Até logo!")
+            break
+        else:
+            print("Opção inválida.")
+
+def simular_emprestimo():
+    print("\n--- Simular Empréstimo ---")
+    valor = ler_float("Valor do empréstimo (ex: 50000.00): R$ ", minimo=0.01)
+    taxa_ano = ler_float("Taxa de juros anual (%) (ex: 12): ", minimo=0.0)
+    meses = ler_int("Prazo em meses (ex: 48): ", minimo=1)
+    sistema = ""
+    while sistema not in ("PRICE", "SAC"):
+        sistema = input("Sistema (digite PRICE ou SAC): ").strip().upper()
+    taxa_mes = (1 + taxa_ano / 100) ** (1/12) - 1  # converte taxa anual para equivalente mensal composto
+    print(f"Taxa equivalente ao mês: {taxa_mes * 100:.5f}%")
+
+    if sistema == "PRICE":
+        parcelas = parcelas_price(valor, taxa_mes, meses)
+    else:
+        parcelas = parcelas_sac(valor, taxa_mes, meses)
+
+    imprime_tabela_parcelas(parcelas)
+    total_pago = sum(p["parcela"] for p in parcelas)
+    total_juros = sum(p["juros"] for p in parcelas)
+    print(f"\nResumo: Total pago = R$ {total_pago:.2f} | Juros totais = R$ {total_juros:.2f}")
+
+    salvar = input("Deseja salvar o cronograma em CSV? (s/n): ").strip().lower()
+    if salvar == "s":
+        ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+        nome = f"cronograma_{sistema}_{ts}.csv"
+        salvar_csv_parcelas(nome, parcelas)
+
+def simular_invest():
+    print("\n--- Simular Investimento ---")
+    capital = ler_float("Capital inicial (R$): ", minimo=0.0)
+    aporte = ler_float("Aporte mensal (R$): ", minimo=0.0)
+    taxa_ano = ler_float("Taxa anual (%) esperada (ex: 6.5): ", minimo=-99.0)
+    meses = ler_int("Período em meses: ", minimo=1)
+    taxa_mes = (1 + taxa_ano / 100) ** (1/12) - 1
+    saldo_final, historico = simular_investimento(capital, aporte, taxa_mes, meses)
+    print(f"Saldo ao final de {meses} meses: R$ {saldo_final:,.2f}")
+    # mostrar alguns pontos
+    print("Alguns saldos iniciais/ finais:")
+    for p in (0, min(11, len(historico)-1), len(historico)-1):
+        if p >= 0 and p < len(historico):
+            h = historico[p]
+            print(f" Mês {h['mes']:2d}: R$ {h['saldo']:,.2f}")
+    salvar = input("Salvar histórico em CSV? (s/n): ").strip().lower()
+    if salvar == "s":
+        ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+        nome = f"invest_{ts}.csv"
+        with open(nome, "w", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
+            writer.writerow(["mes", "saldo"])
+            for h in historico:
+                writer.writerow([h["mes"], f"{h['saldo']:.10f}"])
+        print(f"Arquivo salvo: {nome}")
+
+def simular_inflacao():
+    print("\n--- Ajuste por Inflação ---")
+    valor = ler_float("Valor nominal (R$): ", minimo=0.0)
+    taxa_inflacao_ano = ler_float("Inflação anual (%) (ex: 4.5): ", minimo=-99.0)
+    anos = ler_float("Número de anos (pode ser decimal): ", minimo=0.0)
+    real = ajustar_inflacao(valor, taxa_inflacao_ano / 100, anos)
+    print(f"Valor real (ajustado pela inflação em {anos} anos): R$ {real:,.2f}")
+
+if __name__ == "__main__":
+    menu_principal()

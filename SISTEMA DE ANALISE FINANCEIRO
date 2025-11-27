@@ -1,0 +1,80 @@
+def coletar_dados():
+    print("=== SISTEMA DE ANÁLISE FINANCEIRA ===\n")
+
+    nome = input("Digite seu nome: ")
+
+    salario = float(input("Digite seu salário mensal (R$): "))
+    despesas_fixas = float(input("Digite suas despesas fixas mensais (R$): "))
+    despesas_variaveis = float(input("Digite suas despesas variáveis mensais (R$): "))
+    investimento_mensal = float(input("Quanto você investe por mês (R$)? "))
+
+    print("\nQual seu perfil de risco? (baixo / moderado / alto)")
+    risco = input("Digite: ").lower()
+
+    dados = {
+        "nome": nome,
+        "salario": salario,
+        "fixas": despesas_fixas,
+        "variaveis": despesas_variaveis,
+        "investimento": investimento_mensal,
+        "risco": risco
+    }
+
+    return dados
+
+
+def calcular_economia(dados):
+    gastos = dados["fixas"] + dados["variaveis"]
+    economia = dados["salario"] - gastos
+    return economia
+
+
+def calcular_projecao(anual_investido, risco):
+    if risco == "baixo":
+        crescimento = anual_investido * 0.04
+    elif risco == "moderado":
+        crescimento = anual_investido * 0.08
+    else:
+        crescimento = anual_investido * 0.12
+
+    return crescimento
+
+
+def analisar_risco_financeiro(economia):
+    if economia < 0:
+        return "CRÍTICO — Você gasta mais do que ganha!"
+    elif economia < 300:
+        return "ALTO RISCO — Economia muito baixa."
+    elif economia < 1000:
+        return "RISCO MODERADO — Tente reduzir gastos."
+    else:
+        return "RISCO BAIXO — Boa gestão financeira."
+
+
+def gerar_relatorio(dados, economia, anual, projetado, risco_final):
+    print("\n======= RELATÓRIO FINANCEIRO COMPLETO =======")
+    print(f"Nome: {dados['nome']}")
+    print(f"Salário Mensal: R$ {dados['salario']:.2f}")
+    print(f"Despesas Fixas: R$ {dados['fixas']:.2f}")
+    print(f"Despesas Variáveis: R$ {dados['variaveis']:.2f}")
+    print(f"Economia Mensal: R$ {economia:.2f}")
+    print(f"Investimento Anual: R$ {anual:.2f}")
+    print(f"Projeção de Crescimento: R$ {projetado:.2f}")
+    print(f"Análise de Risco Financeiro: {risco_final}")
+    print("===============================================")
+
+
+def main():
+    dados = coletar_dados()
+
+    economia_mensal = calcular_economia(dados)
+    investimento_anual = dados["investimento"] * 12
+    crescimento_proj = calcular_projecao(investimento_anual, dados["risco"])
+
+    risco_final = analisar_risco_financeiro(economia_mensal)
+
+    gerar_relatorio(dados, economia_mensal, investimento_anual, crescimento_proj, risco_final)
+
+
+if __name__ == "__main__":
+    main()
